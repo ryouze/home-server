@@ -152,6 +152,7 @@ I need to put all of my services in the `compose.yaml` file.
 10. I opened `Users` and created non-root user accounts, disabling `Hide this user from login screens`.
 11. I opened the `Playback` -> `Transcoding` tab and set hardware acceleration to `Intel Quicksync (QSV)`. I then ran `docker exec -it jellyfin /usr/lib/jellyfin-ffmpeg/vainfo` to retrieve supported codecs, and under `Enable hardware decoding for`, I checked everything except `AV1`, `HEVC RExt 8/10bit`, and `HEVC RExt 12bit`. Refer to the docs: https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/intel#configure-with-linux-virtualization
 12. I verified that the hardware acceleration was working correctly, as described here: https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/intel#verify-on-linux
+13. To pre-extract subtitles from newly downloaded media, I opened `Plugins`, selected the `Available` filter, installed the `Subtitle Extract` plugin, and restarted Jellyfin via `docker restart jellyfin`. Then, I opened the plugin's settings and enabled `Extract subtitles and attachments during library scan`. Finally, I opened `Scheduled Tasks`, manually ran `Extract Subtitles` to process my existing media library, and added a daily trigger at `05:00` as a fallback.
 
 ## Caddy setup
 
