@@ -34,6 +34,7 @@ services:
       PIHOLE_UID: "1000"
       FTLCONF_dns_upstreams: "1.1.1.1;1.0.0.1"
       FTLCONF_dns_listeningMode: "ALL"
+      FTLCONF_dns_specialDomains_iCloudPrivateRelay: "false"
       FTLCONF_webserver_api_password: "${PIHOLE_WEB_PASSWORD}"
       FTLCONF_webserver_paths_prefix: "/pihole"
     ports:
