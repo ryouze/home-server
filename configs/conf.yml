@@ -58,11 +58,6 @@ sections:
         icon: sh-prowlarr
         url: /prowlarr/
         statusCheckUrl: http://prowlarr:9696/
-      - title: Bazarr
-        description: Download subtitles for movies and TV series
-        icon: sh-bazarr
-        url: /bazarr/
-        statusCheckUrl: http://bazarr:6767/
       - title: qBittorrent
         description: Download and manage torrents
         icon: sh-qbittorrent

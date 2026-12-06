@@ -93,8 +93,6 @@ I originally wanted to have one `compose.yaml` file within each directory and th
    |   `-- config
    |-- sonarr
    |   `-- config
-   |-- bazarr
-   |   `-- config
    `-- storage
        `-- data
            |-- media
@@ -156,9 +154,10 @@ I need to put all of my services in the `compose.yaml` file.
 8. I opened the `General` tab and set `Enable QuickConnect on this server` to `False`.
 9. I opened the `Branding` tab, enabled `Enable the splash screen image`, and entered custom CSS code from this repository: https://github.com/loof2736/scyfin
 10. I opened `Users` and created non-root user accounts, disabling `Hide this user from login screens`.
-11. I opened the `Playback` -> `Transcoding` tab and set hardware acceleration to `Intel Quicksync (QSV)`. I then ran `docker exec -it jellyfin /usr/lib/jellyfin-ffmpeg/vainfo` to retrieve supported codecs, and under `Enable hardware decoding for`, I checked everything except `AV1`, `HEVC RExt 8/10bit`, and `HEVC RExt 12bit`. Refer to the docs: https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/intel#configure-with-linux-virtualization
-12. I verified that the hardware acceleration was working correctly, as described here: https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/intel#verify-on-linux
-13. To pre-extract subtitles from newly downloaded media, I opened `Plugins`, selected the `Available` filter, installed the `Subtitle Extract` plugin, and restarted Jellyfin via `docker restart jellyfin`. Then, I opened the plugin's settings and enabled `Extract subtitles and attachments during library scan`. Finally, I opened `Scheduled Tasks`, manually ran `Extract Subtitles` to process my existing media library, and added a daily trigger at `05:00` as a fallback.
+11. I opened the `Playback` -> `Transcoding` tab and set hardware acceleration to `Intel Quicksync (QSV)`. I then ran `docker exec -it jellyfin /usr/lib/jellyfin-ffmpeg/vainfo` to retrieve the supported codecs. Under `Enable hardware decoding for`, I checked everything except `AV1`, `HEVC RExt 8/10bit`, and `HEVC RExt 12bit`. Refer to the docs: https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/intel#configure-with-linux-virtualization
+12. I verified that hardware acceleration was working correctly, as described here: https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/intel#verify-on-linux
+13. To download subtitles, I opened `Plugins`, selected the `Available` filter, installed the `Open Subtitles` plugin, and restarted Jellyfin via `docker restart jellyfin`. I then signed up for an account on [OpenSubtitles](https://www.opensubtitles.com), went into my profile settings, selected `Edit Profile`, and set my `Preferred subtitle languages` to `English`, just in case. Then, I opened the plugin's `Settings`, entered my `Username` and `Password`, and clicked `Save`. I opened `Libraries`, clicked the hamburger icon on the `Movies` library, and selected `Manage library`. Under `Subtitle Downloads` -> `Download languages`, I enabled `English`. I disabled `Only download subtitles that are a perfect match for video files` (bad subtitles are better than no subtitles). I enabled `Skip if the video already contains embedded subtitles`. I disabled `Save subtitles in media folders` (Jellyfin has read-only access to our media library, so we want it to use `/src/jellyfin`). I applied the exact same settings to the `TV` library. Finally, I opened `Scheduled Tasks`, manually ran `Download missing subtitles` to process my existing media library, and kept the existing daily trigger. I ran the following command on the server to confirm that it worked: `docker logs --since 15m jellyfin 2>&1 | grep -Ei 'subtitle|remaining downloads'`.
+14. To pre-extract subtitles from newly downloaded media, I opened `Plugins`, selected the `Available` filter, installed the `Subtitle Extract` plugin, and restarted Jellyfin via `docker restart jellyfin`. Then, I opened the plugin's `Settings` and enabled `Extract subtitles and attachments during library scan`. Finally, I opened `Scheduled Tasks`, manually ran `Extract Subtitles` to process my existing media library, and added a daily trigger at `05:00` as a fallback.
 
 ## Caddy setup
 
@@ -197,15 +196,14 @@ I need to put all of my services in the `compose.yaml` file.
 
 1. I started the containers once so they could generate config files:
    ```sh
-   docker compose up -d sonarr radarr prowlarr bazarr
+   docker compose up -d sonarr radarr prowlarr
    # Wait a bit, then:
-   docker compose stop sonarr radarr prowlarr bazarr
+   docker compose stop sonarr radarr prowlarr
    ```
 2. I edited the generated config files:
    `nano /srv/sonarr/config/config.xml`: Replace `<UrlBase></UrlBase>` with `<UrlBase>/sonarr</UrlBase>`
    `nano /srv/radarr/config/config.xml`: Replace `<UrlBase></UrlBase>` with `<UrlBase>/radarr</UrlBase>`
    `nano /srv/prowlarr/config/config.xml`: Replace `<UrlBase></UrlBase>` with `<UrlBase>/prowlarr</UrlBase>`
-   `nano /srv/bazarr/config/config/config.yaml`: Replace `base_url: ''` with `base_url: '/bazarr'`
 3. I restarted everything via `docker compose down && docker compose up -d`.
 4. I logged into qBittorrent at `http://debian.local/qbt/` and, on the left sidebar, right-clicked inside the `Categories` area and created two categories:
    - Name: `sonarr`, Save path: `/data/torrents/tv`
@@ -243,23 +241,6 @@ I need to put all of my services in the `compose.yaml` file.
 11. In Sonarr, under `Settings` -> `Media Management`, I clicked `Add Root Folder` and entered `/data/media/tv/`, then checked `Rename Episodes`, `Create Empty Series Folders`, and `Unmonitor Deleted Episodes`. I set `Propers and Repacks` to `Do not Prefer`. I did the same for Radarr, setting it to `/data/media/movies`. I also added the recommended naming schemes for Sonarr and Radarr from here: https://trash-guides.info/Sonarr/Sonarr-recommended-naming-scheme/. I also checked `Import extra files` and set them to `srt,ass,ssa,sub,idx,nfo` for both Sonarr and Radarr.
 12. In `Settings` -> `Custom Formats`, I clicked the plus button. I then imported `AV1`, `BR-DISK`, `LQ`, `LQ (Release Title)`, `Upscaled`, and `Extras`, and followed the rest of the guide at https://trash-guides.info/Sonarr/sonarr-setup-quality-profiles/#web-1080p.
 13. I did the same custom format setup for Radarr using the following guide: https://trash-guides.info/Radarr/radarr-setup-quality-profiles/#hd-bluray-web
-14. I went to `http://debian.local/bazarr/` and, on the left sidebar, selected `Settings` and entered the following:
-    - Authentication Method: `Forms`
-    - Authentication Required: `Enabled`
-    - Username: `void`
-    - Password: (Generated by my password manager)
-15. Still in Bazarr, on the left sidebar, I selected `Radarr`, checked `Enabled`, and set the following:
-    - Address: `radarr`
-    - Port: `7878`
-    - Base URL: `radarr`
-    - API Key: (Radarr API key)
-    - Download Only Monitored: `disabled`
-      For Sonarr, I used the following:
-    - Address: `sonarr`
-    - Port: `8989`
-    - Base URL: `sonarr`
-    - Download Only Monitored: `disabled`
-16. Still in Bazarr, on the left sidebar, I selected `Subtitles` and set `Languages Filter` to `English`. Under `Languages Profile`, I then clicked `Add New Profile` and set `Name` to `English` and `tag` to `english`. Then, under `Default Language Profiles For Newly Added Shows`, I checked both `Series` and `Movies` and set them to `English`. Then, on the left sidebar, I selected `Providers`, and under `Enabled Providers`, I clicked the plus icon.
 
 ## Ollama setup
 

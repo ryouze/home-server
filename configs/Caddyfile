@@ -31,7 +31,6 @@ debian.local, 100.110.184.105 {
     redir /pihole/ /pihole/admin/ 308
     redir /sonarr /sonarr/ 308
     redir /radarr /radarr/ 308
-    redir /bazarr /bazarr/ 308
     redir /jellyfin /jellyfin/ 308
     redir /prowlarr /prowlarr/ 308
     redir /filebrowser /filebrowser/ 308
@@ -75,12 +74,6 @@ debian.local, 100.110.184.105 {
     # This must match Radarr's URL Base setting
     handle /radarr/* {
         reverse_proxy radarr:7878
-    }
-
-    # Proxy Bazarr requests without stripping `/bazarr`
-    # This must match Bazarr's URL Base setting
-    handle /bazarr/* {
-        reverse_proxy bazarr:6767
     }
 
     # Proxy Jellyfin requests without stripping `/jellyfin`

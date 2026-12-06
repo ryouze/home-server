@@ -28,7 +28,6 @@ Headless Debian, accessed via SSH, running:
 - Sonarr (TV series automation)
 - Radarr (movie automation)
 - Prowlarr (indexer management)
-- Bazarr (subtitle automation)
 - Samba (file sharing)
 - File Browser (file manager)
 - Pi-hole (DNS filtering)

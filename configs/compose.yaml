@@ -69,17 +69,6 @@ services:
       - "./radarr/config:/config"
     restart: "unless-stopped"
 
-  bazarr:
-    image: "lscr.io/linuxserver/bazarr:latest"
-    container_name: "bazarr"
-    environment:
-      TZ: "Europe/Warsaw"
-      PUID: "1000"
-      PGID: "1000"
-    volumes:
-      - "./bazarr/config:/config"
-      - "./storage/data/media:/data/media"
-    restart: "unless-stopped"
 
   jellyfin:
     image: "jellyfin/jellyfin:latest"
