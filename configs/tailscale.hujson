@@ -6,11 +6,11 @@
 
 	// Only allow access defined below (deny everything else by default)
 	"grants": [
-		// The tailnet owner and invited shared users may access the Debian machine on TCP port 80
+		// The tailnet owner and invited shared users may access the Debian machine on TCP ports 80 and 443
 		{
 			"src": ["autogroup:owner", "autogroup:shared"],
 			"dst": ["tag:debian"],
-			"ip":  ["tcp:80"],
+			"ip":  ["tcp:80", "tcp:443"],
 		},
 	],
 

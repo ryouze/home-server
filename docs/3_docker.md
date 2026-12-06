@@ -111,6 +111,12 @@ I originally wanted to have one `compose.yaml` file within each directory and th
    ```sh
    sudo chown -R void:void /srv
    ```
+3. For Caddy's private-key storage (Caddy runs as `root`), I set the owner to `root` and prevented other users from accessing the data:
+   ```sh
+   sudo chown -R root:root /srv/caddy/data
+   sudo find /srv/caddy/data -type d -exec chmod 700 {} +
+   sudo find /srv/caddy/data -type f -exec chmod 600 {} +
+   ```
 
 ## Docker Compose setup
 
@@ -156,12 +162,15 @@ I need to put all of my services in the `compose.yaml` file.
 
 ## Caddy setup
 
-1. I set `/srv/caddy/conf/Caddyfile` to `configs/Caddyfile` via `nano`.
-2. I re-added the `caddy` container to `/srv/compose.yaml`, this time without the port mapping for Jellyfin and qBittorrent.
+1. I set `/srv/caddy/conf/Caddyfile` to `configs/Caddyfile` via `nano`. To get the server's Tailscale IP address, I used `tailscale ip -4`.
+2. I re-added the `caddy` container to `/srv/compose.yaml`, this time without the port mappings for Jellyfin and qBittorrent.
 3. In the Jellyfin `Dashboard` (Administration) (see `## Jellyfin setup`), I opened the `Networking` tab, set the `Base URL` to `/jellyfin`, and clicked `Save` at the bottom.
 4. I ran `docker compose down` and `docker compose up -d` for a clean restart.
-5. In the Jellyfin `Dashboard` (Administration) (see `## Jellyfin setup`), I opened the `Networking` tab and set `Known Proxies` to the output of `docker network inspect srv_default --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'` (e.g., `123.12.0.3`). When traffic passes through a reverse proxy, Jellyfin will otherwise see the proxy's IP instead of the client's IP.
-6. In the qBittorrent `WebUI` tab, I checked `Enable reverse proxy support` and set it to the output of `docker network inspect srv_default --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'` again.
+5. On my MacBook, I opened `https://debian.local` and clicked `HTTPS certificate` to download Caddy's public root certificate. I used the following command to import it into the System keychain and enable SSL/TLS trust: `sudo security add-trusted-cert -d -r trustRoot -p ssl -k /Library/Keychains/System.keychain ~/Downloads/home-server-root.crt`.
+6. To trust Caddy on my iPhone and iPad, I tapped the same download button again, tapped `Allow`, and selected `iPhone`. I then opened the `Settings` app, tapped `Profile Downloaded` and then `Install`, entered my passcode, and tapped `Install` again. Then, under `General` > `About`, I tapped `Certificate Trust Settings` and enabled full trust under `Enable Full Trust for Root certificates`.
+7. To trust Caddy in Firefox (Linux), I clicked the same download button, then opened Firefox settings and opened the `Privacy and security` tab. Under `Connection and software security`, I clicked `Advanced settings`, then clicked `Manage certificates` and `Import...`, chose `home-server-root.crt`, checked `Trust this CA to identify websites`, and then clicked `OK`.
+8. In the Jellyfin `Dashboard` (Administration) (see `## Jellyfin setup`), I opened the `Networking` tab and set `Known Proxies` to the output of `docker network inspect srv_default --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'` (e.g., `123.12.0.3`). When traffic passes through a reverse proxy, Jellyfin will otherwise see the proxy's IP instead of the client's IP.
+9. In the qBittorrent `WebUI` tab, I checked `Enable reverse proxy support` and set it to the output of `docker network inspect srv_default --format '{{range .IPAM.Config}}{{.Subnet}}{{end}}'` again.
 
 ## Dashy setup
 

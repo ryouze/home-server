@@ -1,3 +1,5 @@
+# /srv/dashy/user-data/conf.yml
+
 appConfig:
   theme: adventure
   defaultOpeningMethod: sametab
@@ -27,7 +29,7 @@ sections:
         description: Browse, download, and upload files
         icon: sh-file-browser
         url: /filebrowser/
-        statusCheckUrl: http://caddy/filebrowser/
+        statusCheckUrl: http://filebrowser:80/health
       - title: yt
         description: Manage YouTube subscriptions
         icon: sh-youtube
@@ -85,6 +87,11 @@ sections:
           hostname: /pihole
           apiKey: DASHY_PIHOLE_PASSWORD
   - name: Management
-    items: []
+    items:
+      - title: HTTPS Certificate
+        description: Download the root certificate to trust this server
+        icon: fas fa-certificate
+        url: /home-server-root.crt
+        statusCheck: false
     icon: sh-docker
 pages: []

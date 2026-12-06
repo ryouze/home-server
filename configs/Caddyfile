@@ -5,12 +5,26 @@
     # Disable the admin API (this also disables `caddy reload`)
     admin off
 
-    # Disable automatic HTTPS
-    auto_https off
+    # Prevent Caddy from attempting to modify the Docker container's trusted certificates (pointless)
+    skip_install_trust
+
+    # Browsers normally omit SNI for IP addresses, so use Tailscale's IP to choose the certificate when SNI is missing
+    default_sni 100.110.184.105
+
+    # Use Caddy's internal certificate authority
+    local_certs
+
+    # Set the certificate authority's user-facing name
+    pki {
+        ca local {
+            name "ryouze"
+        }
+    }
 }
 
-# Listen on HTTP port 80
-:80 {
+# Listen on local LAN Avahi hostname and Tailscale IP
+# Caddy needs a specific hostname or IP to serve HTTPS; it won't work with just `:443` (but `:80` will work fine)
+debian.local, 100.110.184.105 {
     # Redirect bare app paths to their canonical trailing-slash or admin paths
     redir /qbt /qbt/ 308
     redir /pihole /pihole/admin/ 308
@@ -23,6 +37,20 @@
     redir /filebrowser /filebrowser/ 308
     redir /yt /yt/
     redir /ollama /ollama/ 308
+
+    # Serve the public root certificate for downloads
+    handle /home-server-root.crt {
+        root * /data/caddy/pki/authorities/local
+        rewrite * /root.crt
+
+        # Give the download its certificate type and filename
+        header {
+            Content-Type application/x-x509-ca-cert
+            Content-Disposition "attachment; filename=home-server-root.crt"
+        }
+
+        file_server
+    }
 
     # Proxy qBittorrent requests and strip `/qbt`
     handle_path /qbt/* {
