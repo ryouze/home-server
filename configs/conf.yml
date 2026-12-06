@@ -77,9 +77,10 @@ sections:
         url: https://login.tailscale.com/admin/machines
     icon: sh-networking-toolbox
     widgets:
-      - type: pi-hole-traffic-v6
+      - type: pi-hole-stats-v6
+        useProxy: true
         options:
-          hostname: /pihole
+          hostname: http://pihole:80
           apiKey: DASHY_PIHOLE_PASSWORD
   - name: Management
     items:
