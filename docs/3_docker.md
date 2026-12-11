@@ -161,8 +161,8 @@ I need to put all of my services in the `compose.yaml` file.
 
 ## Caddy setup
 
-1. I set `/srv/caddy/conf/Caddyfile` to `configs/Caddyfile` via `nano`. To get the server's Tailscale IP address, I used `tailscale ip -4`.
-2. I re-added the `caddy` container to `/srv/compose.yaml`, this time without the port mappings for Jellyfin and qBittorrent.
+1. I set `/srv/caddy/conf/Caddyfile` to `configs/Caddyfile` via `nano`.
+2. I re-added the `caddy` container to `/srv/compose.yaml`, this time without the port mappings for Jellyfin and qBittorrent. Under `environment:`, I set `CADDY_LAN_HOSTNAME` to `debian.local` and `CADDY_TAILSCALE_IP` to the output of `tailscale ip -4`.
 3. In the Jellyfin `Dashboard` (Administration) (see `## Jellyfin setup`), I opened the `Networking` tab, set the `Base URL` to `/jellyfin`, and clicked `Save` at the bottom.
 4. I ran `docker compose down` and `docker compose up -d` for a clean restart.
 5. On my MacBook, I opened `https://debian.local` and clicked `HTTPS certificate` to download Caddy's public root certificate. I used the following command to import it into the System keychain and enable SSL/TLS trust: `sudo security add-trusted-cert -d -r trustRoot -p ssl -k /Library/Keychains/System.keychain ~/Downloads/home-server-root.crt`.

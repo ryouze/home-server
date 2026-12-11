@@ -9,7 +9,7 @@
     skip_install_trust
 
     # Browsers normally omit SNI for IP addresses, so use Tailscale's IP to choose the certificate when SNI is missing
-    default_sni 100.110.184.105
+    default_sni {$CADDY_TAILSCALE_IP}
 
     # Use Caddy's internal certificate authority
     local_certs
@@ -24,7 +24,7 @@
 
 # Listen on local LAN Avahi hostname and Tailscale IP
 # Caddy needs a specific hostname or IP to serve HTTPS; it won't work with just `:443` (but `:80` will work fine)
-debian.local, 100.110.184.105 {
+{$CADDY_LAN_HOSTNAME}, {$CADDY_TAILSCALE_IP} {
     # Redirect bare app paths to their canonical trailing-slash or admin paths
     redir /qbt /qbt/ 308
     redir /pihole /pihole/admin/ 308

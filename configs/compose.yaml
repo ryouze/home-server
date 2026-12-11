@@ -5,6 +5,9 @@ services:
   caddy:
     image: "caddy:2-alpine"
     container_name: "caddy"
+    environment:
+      CADDY_LAN_HOSTNAME: "debian.local"
+      CADDY_TAILSCALE_IP: "100.110.184.105"
     ports:
       - "80:80"
       - "443:443"
