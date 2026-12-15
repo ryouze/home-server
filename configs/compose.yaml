@@ -148,6 +148,7 @@ services:
     environment:
       OLLAMA_NO_CLOUD: "1"
       OLLAMA_NOHISTORY: "1"
+      OLLAMA_KEEP_ALIVE: "-1"
     volumes:
       - "./ollama/data:/root/.ollama"
     restart: "unless-stopped"
